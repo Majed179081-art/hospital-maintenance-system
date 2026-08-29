@@ -1,0 +1,61 @@
+#  Hospital Maintenance System
+
+A production-ready backend system for managing medical equipment maintenance in hospitals.
+
+##  Features
+
+- User authentication (JWT)
+- Role-based access control (RBAC)
+- Department and equipment management
+- Maintenance request tracking
+- Work order management
+- Notifications
+- SQL logging for performance monitoring
+
+##  Tech Stack
+
+- Node.js + Express
+- PostgreSQL + Prisma ORM
+- JWT Authentication
+- bcrypt for password hashing
+
+##  API Endpoints
+
+### Auth
+- POST `/api/auth/register` - Register a new user
+- POST `/api/auth/login` - Login and get JWT token
+
+### Maintenance
+- GET `/api/maintenance/requests` - Get all maintenance requests
+- GET `/api/maintenance/requests/:id` - Get a single request
+- POST `/api/maintenance/requests` - Create a new request
+
+##  Getting Started
+
+### Prerequisites
+
+- Node.js
+- PostgreSQL
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repo-url>
+cd hospital-maintenance-system
+Install dependencies:
+
+bash
+npm install
+Create .env file:
+
+bash
+cp .env.example .env
+Run migrations:
+
+bash
+npx prisma migrate dev --name init
+Start the server:
+
+bash
+npm run dev
