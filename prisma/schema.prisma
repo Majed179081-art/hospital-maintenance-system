@@ -50,12 +50,12 @@ model Equipment {
   status          EquipmentStatus @default(OPERATIONAL)
   purchaseDate    DateTime
   warrantyExpiry  DateTime
+  imageUrl        String?  // ← أضف السطر ده
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   maintenanceRequests MaintenanceRequest[]
 }
-
 model MaintenanceRequest {
   id              String   @id @default(cuid())
   equipmentId     String
