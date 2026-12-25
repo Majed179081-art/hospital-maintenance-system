@@ -1,7 +1,6 @@
 const upload = require('../config/multer');
 const cloudinary = require('../config/cloudinary');
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = require('../prisma');
 const fs = require('fs');
 
 const uploadSingle = upload.single('image');
@@ -24,9 +23,27 @@ const uploadEquipmentImage = async (req, res) => {
 
     const { equipmentId } = req.body;
     if (!equipmentId) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(400).json({
         success: false,
         message: 'equipmentId is required',
+      });
+    }
+
+    // ✅ التحقق المسبق من وجود الجهاز
+    const existingEquipment = await prisma.equipment.findUnique({
+      where: { id: equipmentId },
+    });
+
+    if (!existingEquipment) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found with this ID',
       });
     }
 
@@ -36,7 +53,9 @@ const uploadEquipmentImage = async (req, res) => {
         use_filename: true,
       });
 
-      fs.unlinkSync(req.file.path);
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
 
       const equipment = await prisma.equipment.update({
         where: { id: equipmentId },
@@ -54,9 +73,21 @@ const uploadEquipmentImage = async (req, res) => {
         },
       });
     } catch (error) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+
+      // ✅ معالجة خطأ P2025 (Record not found)
+      if (error.code === 'P2025') {
+        return res.status(404).json({
+          success: false,
+          message: 'Equipment not found',
+        });
+      }
+
       res.status(500).json({
         success: false,
-        message: error.message,
+        message: 'Something went wrong during upload',
       });
     }
   });

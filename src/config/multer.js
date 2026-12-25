@@ -1,7 +1,6 @@
 const multer = require('multer');
 const path = require('path');
 
-// 1. تحديد مكان التخزين
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, 'uploads/');
@@ -13,23 +12,21 @@ const storage = multer.diskStorage({
   },
 });
 
-// 2. التحقق من نوع الملف
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif|pdf/;
+  const allowedTypes = /jpeg|jpg|png|gif/;
   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
   const mimetype = allowedTypes.test(file.mimetype);
 
   if (mimetype && extname) {
     return cb(null, true);
   } else {
-    cb(new Error('Only images and PDFs are allowed'));
+    cb(new Error('Only images are allowed'));
   }
 };
 
-// 3. إعدادات Multer
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: fileFilter,
 });
 

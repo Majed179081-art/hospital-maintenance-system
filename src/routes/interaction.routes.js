@@ -6,4 +6,5 @@ const { protect } = require('../middlewares/auth.middleware');
 router.post('/requests/:requestId/like', protect, toggleLike);
 router.post('/users/:userId/follow', protect, toggleFollow);
 
+
 module.exports = router;
